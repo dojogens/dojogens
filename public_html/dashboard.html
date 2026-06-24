@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DOJOGENS — Dojo Console</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="apple-touch-icon" href="favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/style.css" />
+<link rel="stylesheet" href="assets/css/dashboard.css" />
+</head>
+<body class="dash-body">
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="side">
+  <a href="index.html" class="brand">
+    <svg class="logo-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><linearGradient id="dg" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse"><stop stop-color="#8a5cff"/><stop offset="1" stop-color="#6c4cff"/></linearGradient></defs>
+      <rect x="6.5" y="9" width="27" height="26" rx="7" fill="#000" opacity=".5"/>
+      <rect x="4" y="5" width="27" height="26" rx="7" fill="url(#dg)" stroke="#0a0a0d" stroke-width="2.5"/>
+      <path d="M2 13.5 L6 12.5 L6 18 L1.5 19.5 Z" fill="#9ff5c4" stroke="#0a0a0d" stroke-width="1.5" stroke-linejoin="round"/>
+      <rect x="4" y="12.3" width="27" height="4.8" fill="#9ff5c4" stroke="#0a0a0d" stroke-width="1.6"/>
+      <ellipse cx="13" cy="23.5" rx="3.6" ry="4.3" fill="#fff" stroke="#0a0a0d" stroke-width="1.7"/>
+      <ellipse cx="22" cy="23.5" rx="3.6" ry="4.3" fill="#fff" stroke="#0a0a0d" stroke-width="1.7"/>
+      <circle cx="13.7" cy="25" r="1.6" fill="#0a0a0d"/><circle cx="22.7" cy="25" r="1.6" fill="#0a0a0d"/>
+    </svg>
+    <span class="logo-word"><span>DOJO</span><span>GENS</span></span>
+  </a>
+  <nav class="side-nav">
+    <a class="active"><span class="ic">◈</span> Overview</a>
+    <a><span class="ic">🤖</span> My Agent</a>
+    <a><span class="ic">🥋</span> Training</a>
+    <a><span class="ic">🏆</span> Arena</a>
+    <a><span class="ic">💬</span> Coach</a>
+    <a><span class="ic">⚙</span> Settings</a>
+  </nav>
+  <a href="index.html" class="side-back">← Back to site</a>
+  <div class="side-beta">OPEN BETA · v0.1</div>
+</aside>
+
+<!-- ===== MAIN ===== -->
+<main class="main">
+  <header class="topbar">
+    <div>
+      <h1>Dojo Console</h1>
+      <p>Train your agent, round by round. It gets smarter every time.</p>
+    </div>
+    <div class="top-actions">
+      <span class="agent-pill"><span class="bot-eyes"><i></i><i></i></span> <span id="pill-name">Atlas-9</span> · <b id="pill-belt">BLACK</b></span>
+      <button class="btn-pill run" id="run-round">▶ RUN A ROUND</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- ===== MAIN COLUMN ===== -->
+    <section class="col-main">
+
+      <!-- agent card -->
+      <div class="panel agent-card">
+        <div class="avatar" id="avatar" style="background:#9ff5c4"><div class="eyes"><i></i><i></i></div></div>
+        <div class="agent-info">
+          <div class="agent-top">
+            <h2 id="ag-name">Atlas-9</h2>
+            <span class="belt" id="ag-belt" style="background:#9ff5c4">BLACK BELT</span>
+          </div>
+          <div class="lvl-row">
+            LVL <b id="ag-lvl">7</b>
+            <div class="xpbar"><i id="ag-xp" style="width:64%"></i></div>
+            <span class="xptext" id="ag-xptext">320 / 500 XP</span>
+          </div>
+          <div class="stats">
+            <div class="stat"><label>Reasoning <b id="s-reasoning-v">78%</b></label><div class="statbar"><i id="s-reasoning" style="width:78%"></i></div></div>
+            <div class="stat"><label>Tool Use <b id="s-tools-v">84%</b></label><div class="statbar"><i id="s-tools" style="width:84%"></i></div></div>
+            <div class="stat"><label>Memory <b id="s-memory-v">66%</b></label><div class="statbar"><i id="s-memory" style="width:66%"></i></div></div>
+            <div class="stat"><label>Research <b id="s-research-v">71%</b></label><div class="statbar"><i id="s-research" style="width:71%"></i></div></div>
+          </div>
+        </div>
+        <div class="elo-box">
+          <span id="ag-elo">1842</span>
+          <label>ELO</label>
+          <em class="up" id="ag-elow">▲ 64 / 7d</em>
+        </div>
+      </div>
+
+      <!-- training loop -->
+      <div class="panel">
+        <div class="panel-head">
+          <h3>🥋 Training Loop</h3>
+          <select class="sel" id="module-sel">
+            <option>Tool Use</option>
+            <option>Reasoning &amp; Planning</option>
+            <option>Memory</option>
+            <option>Code &amp; Debug</option>
+            <option>Web Research</option>
+            <option>Negotiation</option>
+          </select>
+        </div>
+        <div class="loop">
+          <div class="lstep" id="ls-0"><div class="ln"><span class="dot"></span>Propose</div><p id="lp-0">The coach picks a challenge aimed at your agent's weakest skill.</p></div>
+          <div class="lstep" id="ls-1"><div class="ln"><span class="dot"></span>Attempt</div><p id="lp-1">Your agent tries to solve it with its tools and reasoning.</p></div>
+          <div class="lstep" id="ls-2"><div class="ln"><span class="dot"></span>Critique</div><p id="lp-2">The coach scores the run and explains what went wrong.</p></div>
+          <div class="lstep" id="ls-3"><div class="ln"><span class="dot"></span>Level up</div><p id="lp-3">The fix is baked into the agent. The bar rises.</p></div>
+        </div>
+        <div class="console" id="console"><span class="d">// dojo ready — hit “RUN A ROUND” to start training.</span></div>
+      </div>
+
+    </section>
+
+    <!-- ===== SIDE COLUMN ===== -->
+    <aside class="col-side">
+
+      <div class="panel">
+        <div class="panel-head"><h3>Belts progress</h3></div>
+        <div class="belt-list" id="belt-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>🏆 Arena · Top 5</h3></div>
+        <div class="mini" id="mini-board"></div>
+      </div>
+
+      <div class="panel coach-panel">
+        <div class="bot-head"><div class="bot-eyes"><i></i><i></i></div><b>SPAR WITH THE COACH</b></div>
+        <div class="bot-log" id="bot-log">
+          <div class="bot-msg ai">🥋 Ready, sensei mode on. Tell me what your agent struggles with and I'll prescribe a drill.</div>
+        </div>
+        <form id="bot-form">
+          <input type="text" id="bot-input" placeholder="My agent forgets context..." autocomplete="off" />
+          <button type="submit" aria-label="Send">↑</button>
+        </form>
+      </div>
+
+    </aside>
+  </div>
+</main>
+
+<script src="assets/js/dashboard.js"></script>
+</body>
+</html>

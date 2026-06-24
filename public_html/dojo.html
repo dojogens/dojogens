@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>The Dojo — DOJOGENS</title>
+<meta name="description" content="Step into the DOJOGENS dojo: walk your AI agent across the mats, run training rounds, and level it up — Propose, Attempt, Critique, Level up." />
+<meta name="theme-color" content="#07070b" />
+<link rel="icon" type="image/svg+xml" href="favicon.svg" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/css/style.css" />
+<link rel="stylesheet" href="assets/css/dojo.css?v=6" />
+</head>
+<body class="dojo-body">
+
+<!-- ===== ISOMETRIC WORLD ===== -->
+<canvas id="world"></canvas>
+<canvas id="fx"></canvas>
+
+<!-- ===== HUD ===== -->
+<div class="hud">
+  <div class="topbar">
+    <!-- agent card (left) -->
+    <div class="agent-card">
+      <div class="agent-avatar" id="avatar">
+        <div class="bot-eyes"><i></i><i></i></div>
+        <div class="belt-band" id="avatar-band"></div>
+      </div>
+      <div class="agent-meta">
+        <div class="agent-name-row">
+          <input class="agent-name" id="agent-name" maxlength="14" value="Agent-01" spellcheck="false" />
+          <span class="belt-chip" id="belt-chip" style="background:#f4f4f8">WHITE</span>
+        </div>
+        <div class="agent-sub">
+          <span class="model-badge" id="model-badge" style="background:#8a5cff">⚡ HERMES</span>
+          <span>LVL <b id="stat-level">1</b></span>
+          <span>ELO <b id="stat-elo">1200</b></span>
+        </div>
+        <div class="xp-wrap">
+          <div class="xp-bar"><div class="xp-fill" id="xp-fill"></div></div>
+          <div class="xp-txt"><span id="xp-now">0</span> / <span id="xp-need">100</span> XP TO NEXT BELT</div>
+        </div>
+        <div class="dogen-row" id="dogen-row" title="Claim your $DOGEN">💰 <b id="stat-dogen">0</b> $DOGEN <span class="claim-hint">CLAIM →</span></div>
+        <button class="battle-pill locked" id="battle-pill" title="Claim 50,000 $DOGEN from training to unlock Battle Dogen">⚔️ <b>BATTLE DOGEN</b> <span class="battle-lock" id="battle-lock">🔒 50K</span></button>
+      </div>
+    </div>
+
+    <!-- controls (right) -->
+    <div class="controls">
+      <span class="ctl wallet-chip" id="wallet-chip" title="Connected wallet">👛 <span id="wallet-addr">—</span></span>
+      <button class="ctl" id="btn-sound" title="Toggle sound">🔊 <span class="lbl">SOUND</span></button>
+      <a class="ctl" href="dashboard.html" title="Open the classic console">📊 <span class="lbl">CONSOLE</span></a>
+      <a class="ctl" href="index.html" title="Back to the landing page">⤺ <span class="lbl">EXIT</span></a>
+    </div>
+  </div>
+
+  <!-- skills rail (bottom-left) -->
+  <div class="skillrail" id="skillrail">
+    <h4>SKILL PROFILE</h4>
+    <!-- rows injected by JS -->
+  </div>
+
+  <!-- start / evaluation-run cluster (bottom-center) -->
+  <div class="runcluster" id="runcluster">
+    <button class="start-btn" id="start-btn">
+      <span class="pulse"></span>▶ START EVALUATION RUN
+      <small>9 challenges · ~1 min · auto-tested across the board</small>
+    </button>
+    <div class="runbar" id="runbar">
+      <div class="runbar-top">
+        <span class="rb-title" id="rb-title">⚙️ EVALUATION RUN</span>
+        <span class="rb-meta">CHALLENGE <b id="rb-n">0</b>/9 · <b id="rb-time">1:00</b></span>
+        <button class="rb-stop" id="rb-stop">STOP</button>
+      </div>
+      <div class="rb-track"><div class="rb-fill" id="rb-fill"></div></div>
+      <div class="rb-now" id="rb-now">Warming up…</div>
+    </div>
+  </div>
+
+  <!-- contextual hint (bottom-center) -->
+  <div class="hint" id="hint">Click a <b>glowing pad</b> to train manually — or hit <b>Start Evaluation Run</b>.</div>
+</div>
+
+<!-- ===== DRILL MODAL ===== -->
+<div class="scrim" id="scrim">
+  <div class="drill" role="dialog" aria-modal="true">
+    <div class="drill-head">
+      <div class="drill-ic" id="drill-ic">🔧</div>
+      <div>
+        <h3 id="drill-title">Tool Use</h3>
+        <span class="belt-chip" id="drill-skilllvl" style="background:#9ff5c4">SKILL LV 0</span>
+      </div>
+      <button class="drill-x" id="drill-x" aria-label="Close">✕</button>
+    </div>
+    <div class="drill-body">
+      <div class="phase-track">
+        <div class="p" data-ph="0">① PROPOSE</div>
+        <div class="p" data-ph="1">② ATTEMPT</div>
+        <div class="p" data-ph="2">③ CRITIQUE</div>
+        <div class="p" data-ph="3">④ LEVEL UP</div>
+      </div>
+
+      <div class="card-q">
+        <div class="lbl">🥋 COACH PROPOSES</div>
+        <p id="d-task">…</p>
+      </div>
+
+      <div class="attempt" id="d-attempt-wrap" style="display:none">
+        <div class="lbl"><span id="d-attempt-eyes">🤖</span> YOUR AGENT'S ATTEMPT</div>
+        <div id="d-attempt"></div>
+      </div>
+
+      <div id="d-critique" style="display:none">
+        <div class="lbl" style="font-size:10px;font-weight:900;letter-spacing:.14em;color:var(--purple2);margin-bottom:10px">PICK THE FEEDBACK THAT TEACHES IT MOST</div>
+        <div class="choices" id="d-choices"></div>
+      </div>
+
+      <div class="verdict" id="d-verdict">
+        <div class="rewards" id="d-rewards"></div>
+        <div class="why" id="d-why"></div>
+      </div>
+
+      <div class="drill-foot">
+        <button class="btn-ghost" id="d-skip" style="display:none">Close</button>
+        <button class="btn-pill" id="d-next">Let the agent attempt →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast">
+  <span class="big" id="toast-ic">🏆</span>
+  <div>
+    <div id="toast-title">PROMOTED!</div>
+    <div class="sub" id="toast-sub">Yellow belt</div>
+  </div>
+</div>
+
+<!-- ===== STEP 1 · CONNECT WALLET ===== -->
+<div class="gate" id="wallet-gate">
+  <div class="gate-card">
+    <div class="glyph">🥋</div>
+    <h1>ENTER<br><span>THE DOJO</span></h1>
+    <p>The dojo is gated. <b>Connect your Solana wallet</b> to step onto the mats, mint your training agent and climb the Arena.</p>
+    <button class="btn-pill big" id="btn-connect">👛 CONNECT WALLET</button>
+    <button class="link-btn" id="btn-demo">or continue in demo mode →</button>
+    <p class="gate-note" id="wallet-note">Phantom recommended · your address is only stored in this browser.</p>
+  </div>
+</div>
+
+<!-- ===== STEP 2 · CREATE AGENT ===== -->
+<div class="gate" id="create-agent" style="display:none">
+  <div class="gate-card wide">
+    <div class="ca-head">
+      <div class="ca-bot"><div class="bot-eyes"><i></i><i></i></div><div class="belt-band" style="background:#f4f4f8"></div></div>
+      <div>
+        <h2>CREATE YOUR AGENT</h2>
+        <p class="ca-sub">One prompt. Name it, shape it, pick its brain — then send it into the dojo.</p>
+      </div>
+    </div>
+
+    <label class="fld">
+      <span class="fld-l">AGENT NAME</span>
+      <input type="text" id="ca-name" maxlength="14" placeholder="e.g. Atlas-9" />
+    </label>
+
+    <label class="fld">
+      <span class="fld-l">PROMPT — SKILLS &amp; PERSONA YOU WANT</span>
+      <textarea id="ca-desc" rows="3" maxlength="280" placeholder="e.g. A sharp, skeptical research agent. Strong at tool use and web verification, never answers without a source, stays calm under pressure."></textarea>
+      <span class="fld-c"><span id="ca-count">0</span>/280</span>
+    </label>
+
+    <div class="fld">
+      <span class="fld-l">PICK ITS BRAIN <em>· via OpenRouter</em></span>
+      <div class="model-grid" id="model-grid"><!-- model cards injected --></div>
+    </div>
+
+    <div class="ca-foot">
+      <button class="btn-ghost" id="ca-random">🎲 Surprise me</button>
+      <button class="btn-pill big" id="ca-create" disabled>CREATE &amp; ENTER →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EVALUATION REPORT ===== -->
+<div class="scrim" id="report-scrim">
+  <div class="drill report" role="dialog" aria-modal="true">
+    <div class="report-hero" id="report-hero">
+      <div class="report-grade" id="report-grade">A</div>
+      <div>
+        <div class="report-k">EVALUATION COMPLETE</div>
+        <h3 id="report-title">Atlas-9 passed 7 / 9</h3>
+        <div class="report-belt"><span class="belt-chip" id="report-belt" style="background:#ffd23f">YELLOW</span> <span id="report-model" class="model-badge" style="background:#8a5cff">⚡ HERMES</span></div>
+      </div>
+    </div>
+    <div class="drill-body">
+      <div class="rewards" id="report-rewards"></div>
+      <div class="report-grid" id="report-grid"><!-- per-skill results --></div>
+      <div class="report-log" id="report-log"><!-- challenge-by-challenge --></div>
+      <div class="drill-foot">
+        <button class="btn-ghost" id="report-close">Free play</button>
+        <button class="btn-ghost" id="report-again">▶ Run again</button>
+        <button class="btn-pill claim-cta" id="report-claim">💰 Claim $DOGEN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CLAIM $DOGEN ===== -->
+<div class="scrim" id="claim-scrim">
+  <div class="drill report" role="dialog" aria-modal="true">
+    <div class="report-hero">
+      <div class="report-grade" id="claim-ic" style="background:#ffd23f">💰</div>
+      <div>
+        <div class="report-k">CLAIM YOUR REWARD</div>
+        <h3><span id="claim-amt">0</span> $DOGEN</h3>
+        <div class="claim-mini">Training rewards — claim up to <b>50,000 $DOGEN</b>. The other 50,000 (100k total) is won in ⚔️ Battle Dogen.</div>
+      </div>
+    </div>
+    <div class="drill-body">
+      <div id="claim-form">
+        <label class="fld">
+          <span class="fld-l">PAYOUT WALLET (SOLANA)</span>
+          <input type="text" id="claim-wallet" spellcheck="false" placeholder="Paste your Phantom address…" />
+          <span class="fld-hint">Auto-filled from your connected wallet — or paste a different Phantom address.</span>
+          <span class="fld-err" id="claim-werr"></span>
+        </label>
+        <div class="drill-foot">
+          <button class="btn-ghost" id="claim-cancel">Later</button>
+          <button class="btn-pill claim-cta" id="claim-go">💰 Claim <span id="claim-go-amt">0</span> $DOGEN</button>
+        </div>
+      </div>
+      <div id="claim-success" style="display:none">
+        <div class="claim-ok">
+          <div class="big-check">✓</div>
+          <h4>Claim registered!</h4>
+          <p><b id="claim-done-amt">0</b> $DOGEN reserved for <code id="claim-done-wallet">—</code></p>
+        </div>
+        <div class="ref-box">
+          <span class="fld-l">YOUR REFERRAL CODE — SAVE THIS 🔑</span>
+          <div class="ref-code"><code id="ref-code">—</code><button class="ref-btn" id="ref-copy">COPY</button></div>
+          <div class="ref-link"><input id="ref-link" readonly /><button class="ref-btn" id="ref-link-copy">COPY LINK</button></div>
+        </div>
+        <p class="claim-note">🪂 Your $DOGEN is locked to this wallet and airdropped after the <b>$DOGEN launch (Jun 27 2026)</b>. Share your code — referrals earn bonus $DOGEN.</p>
+        <div class="drill-foot">
+          <button class="btn-pill" id="claim-done">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BATTLE DOGEN ===== -->
+<div class="scrim" id="battle-scrim">
+  <div class="drill battle" role="dialog" aria-modal="true">
+    <div class="report-hero">
+      <div class="report-grade" id="battle-ic" style="background:#ff5470">⚔️</div>
+      <div>
+        <div class="report-k">BATTLE DOGEN</div>
+        <h3 id="battle-h">Find an opponent</h3>
+        <div class="claim-mini" id="battle-sub">Win <b>+10,000</b> · Lose <b>−5,000</b> · reserved toward your 100k</div>
+      </div>
+    </div>
+    <div class="drill-body">
+
+      <!-- searching -->
+      <div id="battle-search">
+        <div class="bt-search">
+          <div class="bt-radar"><span></span><span></span><span></span></div>
+          <div class="bt-search-txt">🔍 Searching for an opponent…</div>
+          <div class="bt-search-sub" id="bt-search-sub">Matching you with a real DOJOGENS trainer…</div>
+        </div>
+        <div class="drill-foot">
+          <button class="btn-ghost" id="battle-cancel">Cancel</button>
+        </div>
+      </div>
+
+      <!-- versus + result -->
+      <div id="battle-arena" style="display:none">
+        <div class="bt-vs">
+          <div class="bt-fighter you">
+            <div class="bt-face" id="bt-you-face">🥋</div>
+            <div class="bt-name" id="bt-you-name">You</div>
+            <div class="bt-tag">your dogen</div>
+          </div>
+          <div class="bt-vs-mid"><span id="bt-vs">VS</span></div>
+          <div class="bt-fighter foe">
+            <div class="bt-face" id="bt-foe-face">🤖</div>
+            <div class="bt-name" id="bt-foe-name">—</div>
+            <div class="bt-tag" id="bt-foe-tag">—</div>
+          </div>
+        </div>
+        <div class="bt-result" id="bt-result"></div>
+        <div class="bt-meter">
+          <span class="fld-l">RESERVED FOR AIRDROP</span>
+          <div class="bt-bar"><div class="bt-fill" id="bt-fill"></div></div>
+          <div class="bt-bar-txt"><span id="bt-reserved">0</span> / 100,000 $DOGEN</div>
+        </div>
+        <div class="drill-foot">
+          <button class="btn-ghost" id="battle-done">Done</button>
+          <button class="btn-pill claim-cta" id="battle-again">⚔️ Battle again</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/dojo.js?v=6"></script>
+</body>
+</html>
